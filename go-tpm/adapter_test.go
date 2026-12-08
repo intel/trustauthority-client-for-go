@@ -14,6 +14,8 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"os"
+	"path/filepath"
 	"reflect"
 	"syscall"
 	"testing"
@@ -649,4 +651,26 @@ func TestParseCertificateBytesBadPem(t *testing.T) {
 	if !errors.Is(err, ErrInvalidPemType) {
 		t.Fatalf("unexpected error returned: %v", err)
 	}
+}
+
+func TestValidFilePathSymlinks(t *testing.T) {
+	dir := t.TempDir()
+	outside := t.TempDir()
+
+	saved := securityFsDir
+	securityFsDir = dir + "/"
+	defer func() { securityFsDir = saved }()
+
+	inside := filepath.Join(dir, "ascii_runtime_measurements_sha1")
+	assert.NoError(t, os.WriteFile(inside, []byte("log"), 0600))
+	external := filepath.Join(outside, "log")
+	assert.NoError(t, os.WriteFile(external, []byte("log"), 0600))
+
+	toInside := filepath.Join(dir, "ascii_runtime_measurements")
+	assert.NoError(t, os.Symlink(inside, toInside))
+	toOutside := filepath.Join(dir, "escape")
+	assert.NoError(t, os.Symlink(external, toOutside))
+
+	assert.NoError(t, validateFilePath(toInside))
+	assert.ErrorIs(t, validateFilePath(toOutside), ErrSymlinksNotAllowed)
 }

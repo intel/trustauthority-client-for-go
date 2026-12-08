@@ -16,6 +16,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 
@@ -315,7 +316,15 @@ func validateFilePath(filePath string) error {
 	}
 
 	if info.Mode()&os.ModeSymlink != 0 {
-		return ErrSymlinksNotAllowed
+		// securityfs links its files to other files in securityfs (for example
+		// ima/ascii_runtime_measurements -> ascii_runtime_measurements_sha1).
+		target, err := filepath.EvalSymlinks(filePath)
+		if err != nil {
+			return err
+		}
+		if !strings.HasPrefix(filePath, securityFsDir) || !strings.HasPrefix(target, securityFsDir) {
+			return ErrSymlinksNotAllowed
+		}
 	}
 
 	return nil
