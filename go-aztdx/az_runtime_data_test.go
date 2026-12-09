@@ -15,6 +15,7 @@ func TestAzRuntimeDataSizeCheck(t *testing.T) {
 	data := [][]byte{
 		make([]byte, 0),                         // empty
 		make([]byte, azRuntimeDataSizeOffset-1), // too small
+		make([]byte, azRuntimeDataSizeOffset+3), // size field cut short
 		make([]byte, azRuntimeDataMaxSize+1),    // too big
 	}
 

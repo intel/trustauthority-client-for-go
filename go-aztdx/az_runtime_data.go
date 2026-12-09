@@ -79,7 +79,7 @@ type azKey struct {
 }
 
 func newAzRuntimeData(data []byte) (*azRuntimeData, error) {
-	if len(data) == 0 || len(data) < azRuntimeDataSizeOffset || len(data) > azRuntimeDataMaxSize {
+	if len(data) == 0 || len(data) < azRuntimeDataSizeOffset+4 || len(data) > azRuntimeDataMaxSize {
 		return nil, errors.Errorf("Invalid runtime data size %d", len(data))
 	}
 
