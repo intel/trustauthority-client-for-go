@@ -27,6 +27,10 @@ const (
 	startupLocality = "StartupLocality"
 )
 
+// securityFsDir is the only place where symlinks are followed when reading
+// evidence files. It is a variable so tests can point it at a temporary directory.
+var securityFsDir = "/sys/kernel/security/"
+
 var (
 	defaultPcrSelections = []PcrSelection{
 		{
